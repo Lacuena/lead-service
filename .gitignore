@@ -1,0 +1,15 @@
+# .gitignore
+
+# Entorno Virtual
+.venv/
+env/
+venv/
+__pycache__/
+
+# Variables de Entorno (¡NO SUBIR CREDENCIALES!)
+.env
+*.log
+
+# Python
+*.pyc
+.pytest_cache/
