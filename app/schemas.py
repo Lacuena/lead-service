@@ -1,5 +1,5 @@
-from sqlalchemy import Colum, Integer, String, Text
-from app.db import Base 
+from sqlalchemy import Column, Integer, String, Text
+from .db import Base 
 
 class LeadORM(Base):
     __tablename__= "leads"
@@ -9,7 +9,7 @@ class LeadORM(Base):
     email = Column(String, nullable=False)
     phone = Column(String, nullable=False)
     restaurant_type = Column(String, nullable=False)
-    City = Column(String, nullable=False)
-    
-    # Agregue este cambio para guardar la informacion enriquecida 
+    city = Column(String, nullable=False)
+
+    #  Guardar la informacion enriquecida 
     extra_info = Column(Text, nullable=True)

@@ -1,4 +1,42 @@
+from dotenv import load_dotenv
+from pathlib import Path
+import time 
+from sqlalchemy.exc import OperationalError
+
+env_path = Path(__file__).resolve().parent.parent / '.env.example'
+
+#  Cargar la ruta absoluta
+load_dotenv(dotenv_path=env_path)
+
+import json      
+from typing import List  
+from fastapi import FastAPI, Depends
+from sqlalchemy.orm import Session 
+
+from .models import LeadCreate, LeadResponse, LeadSearch
+from .schemas import LeadORM                              
+from .db import get_db, Base, engine
+from .services.api_client import fetch_city_info          
+from .services.vector_service import embed, similarity
+
 app = FastAPI(title="Microservicio de Leads de Restaurantes")
+
+# main.py - Bloque startup_db_init (MODIFICAR)
+
+@app.on_event("startup")
+def startup_db_init_diagnostic():
+
+    print("--- INICIANDO DIAGNÓSTICO DE CONEXIÓN ---")
+    
+    try:
+        Base.metadata.create_all(bind=engine)
+        print("DIAGNÓSTICO: Tablas creadas con éxito. (El problema estaba en el logging anterior).")
+    except OperationalError as e:
+        print("DIAGNÓSTICO: Falló la conexión/creación de tablas.")
+        raise
+    except Exception as e:
+        print(f"DIAGNÓSTICO: Error inesperado: {e}")
+        raise
 
 
 @app.post("/api/leads", response_model=LeadResponse)
@@ -17,7 +55,7 @@ async def create_lead(lead: LeadCreate, db: Session = Depends(get_db)):
         
     )
 
- # Agrege esto ------------------------
+
 
     db.add(db_lead)      
     db.commit()     
@@ -27,7 +65,7 @@ async def create_lead(lead: LeadCreate, db: Session = Depends(get_db)):
 
     # Devolver el lead guardado 
     return db_lead
-# --------------------------------------
+
 
 
 @app.get("/api/leads", response_model=List[LeadResponse]) 

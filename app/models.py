@@ -7,7 +7,7 @@ class LeadCreate(BaseModel):
     restaurant_type : str
     city : str
 
-class leadResponse(LeadCreate):
+class LeadResponse(LeadCreate):
     id : int 
 
 # Modifique desde aqui 

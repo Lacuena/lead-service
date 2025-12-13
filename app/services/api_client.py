@@ -1,8 +1,9 @@
 import httpx 
 import os 
+import sys 
 
 API_KEY = os.getenv("EXTERNAL_API_KEY","")
-BASE_URL = os.getenv9("EXTERNAL_API_URL")
+BASE_URL = os.getenv("EXTERNAL_API_URL")
 
 # Validación si las variables no están definidas 
 if not API_KEY or not BASE_URL:
@@ -15,7 +16,7 @@ async def fetch_city_info(city: str):
     headers = {"X-Api-Key": API_KEY}
 
 
-    async with httpx.AsynClient() as client:
+    async with httpx.AsyncClient() as client:
         try:
             response = await client.get(BASE_URL, params=params, headers=headers, timeout=10)
             response.raise_for_status()

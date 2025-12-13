@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:14-alpine 
+    restart: always
+    environment:
+      # Estos deben coincidir con tu DATABASE_URL por defecto en db.py
+      POSTGRES_USER: user 
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: leads_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d leads_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  #  Servicio de la API 
+  api:
+    build: .
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    volumes:
+      - .:/app 
+    ports:
+      - "8000:8000"
+    environment:
+      # Carga las variables de entorno 
+      - EXTERNAL_API_URL=${EXTERNAL_API_URL}
+      - EXTERNAL_API_KEY=${EXTERNAL_API_KEY}
+
+      # Conexión a la DB usando el nombre del servicio ('db') en Docker
+      - DATABASE_URL=postgresql+psycopg2://user:password@db:5432/leads_db
+    depends_on:
+      db:
+        condition: service_started
+
+volumes:
+  postgres_data:
