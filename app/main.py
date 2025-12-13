@@ -3,10 +3,7 @@ from pathlib import Path
 import time 
 from sqlalchemy.exc import OperationalError
 
-env_path = Path(__file__).resolve().parent.parent / '.env.example'
-
-#  Cargar la ruta absoluta
-load_dotenv(dotenv_path=env_path)
+load_dotenv()
 
 import json      
 from typing import List  
