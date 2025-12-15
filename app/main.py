@@ -1,6 +1,5 @@
 from dotenv import load_dotenv
-from pathlib import Path
-import time 
+
 from sqlalchemy.exc import OperationalError
 
 load_dotenv()
@@ -18,7 +17,6 @@ from .services.vector_service import embed, similarity
 
 app = FastAPI(title="Microservicio de Leads de Restaurantes")
 
-# main.py - Bloque startup_db_init (MODIFICAR)
 
 @app.on_event("startup")
 def startup_db_init_diagnostic():
@@ -39,7 +37,7 @@ def startup_db_init_diagnostic():
 @app.post("/api/leads", response_model=LeadResponse)
 async def create_lead(lead: LeadCreate, db: Session = Depends(get_db)):
 
-    # Llamar API externa ( basado en la ciudad)
+    # Llamar API externa basado en la ciudad
     external_info = await fetch_city_info(lead.city)
 
     db_lead = LeadORM(
